@@ -1,0 +1,347 @@
+/* ============================================================
+   GRS Tech-SUPPORT — Interactions du portfolio
+   ============================================================ */
+(function () {
+  'use strict';
+
+  /* ---------- Header : ombre au scroll ---------- */
+  var header = document.querySelector('.header');
+  function majHeader() {
+    if (!header) return;
+    header.classList.toggle('scrolled', window.scrollY > 30);
+  }
+  window.addEventListener('scroll', majHeader, { passive: true });
+  majHeader();
+
+  /* ---------- Menu mobile (burger) ---------- */
+  var burger = document.querySelector('.burger');
+  var nav = document.querySelector('.nav');
+  if (burger && nav) {
+    function fermerMenu() {
+      nav.classList.remove('ouvert');
+      burger.classList.remove('ouvert');
+      burger.setAttribute('aria-expanded', 'false');
+      burger.setAttribute('aria-label', 'Ouvrir le menu');
+    }
+
+    burger.addEventListener('click', function () {
+      var ouvert = nav.classList.toggle('ouvert');
+      burger.classList.toggle('ouvert', ouvert);
+      burger.setAttribute('aria-expanded', ouvert ? 'true' : 'false');
+      burger.setAttribute('aria-label', ouvert ? 'Fermer le menu' : 'Ouvrir le menu');
+    });
+
+    nav.querySelectorAll('a').forEach(function (lien) {
+      lien.addEventListener('click', fermerMenu);
+    });
+
+    document.addEventListener('click', function (e) {
+      if (!nav.classList.contains('ouvert')) return;
+      if (!nav.contains(e.target) && !burger.contains(e.target)) fermerMenu();
+    });
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && nav.classList.contains('ouvert')) {
+        fermerMenu();
+        burger.focus();
+      }
+    });
+
+    window.addEventListener('resize', function () {
+      if (window.innerWidth > 820 && nav.classList.contains('ouvert')) fermerMenu();
+    }, { passive: true });
+  }
+
+  /* ---------- Apparition progressive au scroll ---------- */
+  var reveals = document.querySelectorAll('.reveal');
+  if ('IntersectionObserver' in window && reveals.length) {
+    var obs = new IntersectionObserver(function (entrees) {
+      entrees.forEach(function (e) {
+        if (e.isIntersecting) {
+          e.target.classList.add('visible');
+          obs.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.12 });
+    reveals.forEach(function (el, i) {
+      el.style.transitionDelay = (i % 4) * 70 + 'ms';
+      obs.observe(el);
+    });
+  } else {
+    reveals.forEach(function (el) { el.classList.add('visible'); });
+  }
+
+  /* ---------- Filtrage de la galerie ---------- */
+  var filtres = document.querySelectorAll('.filtre');
+  var cartes = document.querySelectorAll('.galerie .carte-real');
+  filtres.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      filtres.forEach(function (b) {
+        b.classList.remove('actif');
+        b.setAttribute('aria-pressed', 'false');
+      });
+      btn.classList.add('actif');
+      btn.setAttribute('aria-pressed', 'true');
+      var cat = btn.dataset.filtre;
+      cartes.forEach(function (carte) {
+        var match = cat === 'tous' || carte.dataset.categorie === cat;
+        carte.classList.toggle('cacher', !match);
+        if (match) {
+          carte.style.animation = 'none';
+          void carte.offsetWidth; /* relance l'animation */
+          carte.style.animation = '';
+        }
+      });
+    });
+  });
+
+  /* ---------- Lightbox (agrandissement des images) ---------- */
+  var lightbox = document.querySelector('.lightbox');
+  if (lightbox) {
+    var lbImg = lightbox.querySelector('img');
+    var lbLeg = lightbox.querySelector('.lightbox-legende');
+    var lbClose = lightbox.querySelector('.lightbox-close');
+
+    /* Bouton "Voir en plein écran" -> ouvre l'image de la carte */
+    document.querySelectorAll('.btn-voir').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var lien = btn.closest('.carte-real').querySelector('a[data-lightbox]');
+        if (lien) lien.click();
+      });
+    });
+
+    document.querySelectorAll('[data-lightbox]').forEach(function (el) {
+      el.addEventListener('click', function (ev) {
+        ev.preventDefault();
+        var src = el.getAttribute('href') || el.dataset.lightbox;
+        var leg = el.dataset.titre || el.querySelector('img')?.alt || '';
+        lbImg.src = src;
+        lbImg.alt = leg;
+        lbLeg.textContent = leg;
+        lightbox.classList.add('ouvert');
+        document.body.style.overflow = 'hidden';
+        lbClose.focus();
+      });
+    });
+
+    function fermerLB() {
+      lightbox.classList.remove('ouvert');
+      lbImg.src = '';
+      document.body.style.overflow = '';
+    }
+    lbClose.addEventListener('click', fermerLB);
+    lightbox.addEventListener('click', function (e) { if (e.target === lightbox) fermerLB(); });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && lightbox.classList.contains('ouvert')) fermerLB();
+    });
+  }
+
+  /* ---------- Vidéos : lecture / pause au clic ---------- */
+  document.querySelectorAll('.carte-video').forEach(function (carte) {
+    var video = carte.querySelector('video');
+    if (!video) return;
+    video.addEventListener('play', function () { carte.classList.add('en-lecture'); });
+    video.addEventListener('pause', function () { carte.classList.remove('en-lecture'); });
+    video.addEventListener('ended', function () { carte.classList.remove('en-lecture'); });
+  });
+
+  /* ---------- Retour en haut ---------- */
+  var retour = document.querySelector('.retour-haut');
+  if (retour) {
+    window.addEventListener('scroll', function () {
+      retour.classList.toggle('visible', window.scrollY > 500);
+    }, { passive: true });
+    retour.addEventListener('click', function () {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  }
+
+  /* ---------- Lien actif dans la navigation ---------- */
+  var page = location.pathname.split('/').pop() || 'index.html';
+  document.querySelectorAll('.nav a[href]').forEach(function (lien) {
+    if (lien.getAttribute('href') === page) lien.classList.add('actif');
+  });
+
+  /* ---------- Formulaire de contact ---------- */
+  var form = document.querySelector('#form-contact');
+  if (form) {
+    var submitBtn = form.querySelector('#form-submit');
+    var submitText = form.querySelector('.texte-bouton');
+    var confirmation = form.querySelector('#form-confirmation');
+    var status = form.querySelector('#form-status');
+    var messageInput = form.querySelector('#message');
+    var messageCount = form.querySelector('#message-count');
+    var endpoint = form.dataset.formEndpoint || form.getAttribute('action');
+    var urlField = form.querySelector('#form-url');
+    if (urlField && /^https?:$/i.test(location.protocol)) {
+      urlField.value = location.href;
+    }
+
+    var champs = {
+      nom: {
+        el: form.querySelector('#nom'),
+        message: 'Veuillez saisir votre nom complet.'
+      },
+      email: {
+        el: form.querySelector('#email'),
+        message: 'Veuillez saisir une adresse email valide.'
+      },
+      service: {
+        el: form.querySelector('#service'),
+        message: 'Veuillez sélectionner un service.'
+      },
+      message: {
+        el: form.querySelector('#message'),
+        message: 'Veuillez décrire votre besoin (10 caractères minimum).'
+      }
+    };
+
+    function afficherErreur(champ, message) {
+      var el = champ.el;
+      if (!el) return false;
+      var erreur = form.querySelector('#erreur-' + el.id);
+      el.classList.add('invalide');
+      el.setAttribute('aria-invalid', 'true');
+      if (erreur) erreur.textContent = message;
+      return false;
+    }
+
+    function effacerErreur(champ) {
+      var el = champ.el;
+      if (!el) return;
+      var erreur = form.querySelector('#erreur-' + el.id);
+      el.classList.remove('invalide');
+      el.removeAttribute('aria-invalid');
+      if (erreur) erreur.textContent = '';
+    }
+
+    function validerChamp(nom) {
+      var champ = champs[nom];
+      var el = champ && champ.el;
+      if (!el) return true;
+
+      effacerErreur(champ);
+      var valeur = el.value.trim();
+
+      if (nom === 'nom' && valeur.length < 2) {
+        return afficherErreur(champ, champ.message);
+      }
+      if (nom === 'email') {
+        var emailValide = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/i.test(valeur);
+        if (!emailValide) return afficherErreur(champ, champ.message);
+      }
+      if (nom === 'service' && !valeur) {
+        return afficherErreur(champ, champ.message);
+      }
+      if (nom === 'message' && valeur.length < 10) {
+        return afficherErreur(champ, champ.message);
+      }
+      return true;
+    }
+
+    Object.keys(champs).forEach(function (nom) {
+      var el = champs[nom].el;
+      if (!el) return;
+      el.addEventListener('blur', function () {
+        if (el.value.trim() !== '') validerChamp(nom);
+      });
+      el.addEventListener('input', function () {
+        if (el.classList.contains('invalide')) validerChamp(nom);
+      });
+      el.addEventListener('change', function () {
+        if (el.classList.contains('invalide')) validerChamp(nom);
+      });
+    });
+
+    if (messageInput && messageCount) {
+      var mettreAJourCompteur = function () {
+        messageCount.textContent = messageInput.value.length;
+      };
+      messageInput.addEventListener('input', mettreAJourCompteur);
+      mettreAJourCompteur();
+    }
+
+    function afficherStatut(message, type) {
+      if (!status) return;
+      status.hidden = false;
+      status.className = 'form-status ' + type;
+      status.textContent = message;
+    }
+
+    function setEnvoi(enCours) {
+      if (!submitBtn) return;
+      submitBtn.disabled = enCours;
+      submitBtn.classList.toggle('envoi-en-cours', enCours);
+      if (submitText) submitText.textContent = enCours ? 'Envoi en cours…' : 'Envoyer ma demande';
+      submitBtn.setAttribute('aria-busy', enCours ? 'true' : 'false');
+    }
+
+    form.addEventListener('submit', async function (e) {
+      e.preventDefault();
+
+      if (confirmation) confirmation.hidden = true;
+      if (status) status.hidden = true;
+
+      var valide = Object.keys(champs).every(validerChamp);
+      if (!valide) {
+        afficherStatut('Veuillez corriger les champs indiqués avant de continuer.', 'erreur');
+        var premierInvalide = form.querySelector('.invalide');
+        if (premierInvalide) premierInvalide.focus();
+        return;
+      }
+
+      /* Piège anti-spam : un humain ne voit jamais ce champ caché. */
+      var honey = form.querySelector('input[name="_honey"]');
+      if (honey && honey.value.trim() !== '') {
+        afficherStatut('Votre demande n’a pas pu être traitée.', 'erreur');
+        return;
+      }
+
+      setEnvoi(true);
+
+      try {
+        var donnees = new FormData(form);
+        donnees.set(
+          '_subject',
+          'Nouvelle demande — ' + (donnees.get('service') || 'Service')
+        );
+
+        var reponse = await fetch(endpoint, {
+          method: 'POST',
+          body: donnees,
+          headers: {
+            'Accept': 'application/json'
+          }
+        });
+
+        var resultat = {};
+        try {
+          resultat = await reponse.json();
+        } catch (ignore) {}
+
+        if (!reponse.ok || resultat.success === false) {
+          throw new Error('send_failed');
+        }
+
+        form.reset();
+        if (messageCount) messageCount.textContent = '0';
+        Object.keys(champs).forEach(function (nom) {
+          effacerErreur(champs[nom]);
+        });
+
+        if (status) status.hidden = true;
+        if (confirmation) {
+          confirmation.hidden = false;
+          confirmation.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+      } catch (erreur) {
+        afficherStatut(
+          'Impossible d’envoyer votre demande pour le moment. Vérifiez votre connexion puis réessayez. Vos informations saisies ont été conservées.',
+          'erreur'
+        );
+      } finally {
+        setEnvoi(false);
+      }
+    });
+  }
+})();
