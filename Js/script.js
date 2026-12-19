@@ -501,15 +501,26 @@
         if (raf) cancelAnimationFrame(raf);
         raf = requestAnimationFrame(function () {
           carte.style.transform = 'rotateY(' + ((x - 0.5) * max * 2).toFixed(2) + 'deg) rotateX(' + ((0.5 - y) * max * 2).toFixed(2) + 'deg)';
-          carte.style.setProperty('--mx', (x * 100).toFixed(1) + '%');
-          carte.style.setProperty('--my', (y * 100).toFixed(1) + '%');
-          carte.style.setProperty('--hx', (x * 100).toFixed(1) + '%');
-          carte.style.setProperty('--hy', (y * 100).toFixed(1) + '%');
         });
       });
       carte.addEventListener('pointerleave', function () {
         if (raf) cancelAnimationFrame(raf);
         carte.style.transform = '';
+      });
+    });
+  }
+
+  /* ---------- Projecteur qui suit la souris sur les cartes du PDG et des DG ---------- */
+  if (pointeurFin && !calme) {
+    section.querySelectorAll('.eq-pdg, .eq-dg').forEach(function (carte) {
+      carte.addEventListener('pointermove', function (e) {
+        var r = carte.getBoundingClientRect();
+        carte.style.setProperty('--sx', (e.clientX - r.left) + 'px');
+        carte.style.setProperty('--sy', (e.clientY - r.top) + 'px');
+      });
+      carte.addEventListener('pointerleave', function () {
+        carte.style.removeProperty('--sx');
+        carte.style.removeProperty('--sy');
       });
     });
   }
