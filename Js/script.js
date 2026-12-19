@@ -172,10 +172,6 @@
     var messageInput = form.querySelector('#message');
     var messageCount = form.querySelector('#message-count');
     var endpoint = form.dataset.formEndpoint || form.getAttribute('action');
-    var urlField = form.querySelector('#form-url');
-    if (urlField && /^https?:$/i.test(location.protocol)) {
-      urlField.value = location.href;
-    }
 
     var champs = {
       nom: {
@@ -184,7 +180,11 @@
       },
       email: {
         el: form.querySelector('#email'),
-        message: 'Veuillez saisir une adresse email valide.'
+        message: 'Veuillez saisir une adresse e-mail valide.'
+      },
+      telephone: {
+        el: form.querySelector('#telephone'),
+        message: 'Indiquez un e-mail ou un numéro de téléphone pour qu’on puisse vous répondre.'
       },
       service: {
         el: form.querySelector('#service'),
@@ -226,9 +226,15 @@
       if (nom === 'nom' && valeur.length < 2) {
         return afficherErreur(champ, champ.message);
       }
-      if (nom === 'email') {
+      if (nom === 'email' && valeur) {
         var emailValide = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/i.test(valeur);
         if (!emailValide) return afficherErreur(champ, champ.message);
+      }
+      if (nom === 'telephone') {
+        var mailSaisi = champs.email.el && champs.email.el.value.trim();
+        var chiffres = valeur.replace(/\D/g, '');
+        if (!mailSaisi && chiffres.length < 8) return afficherErreur(champ, champ.message);
+        if (valeur && chiffres.length < 8) return afficherErreur(champ, 'Numéro de téléphone incomplet.');
       }
       if (nom === 'service' && !valeur) {
         return afficherErreur(champ, champ.message);
@@ -272,7 +278,7 @@
       if (!submitBtn) return;
       submitBtn.disabled = enCours;
       submitBtn.classList.toggle('envoi-en-cours', enCours);
-      if (submitText) submitText.textContent = enCours ? 'Envoi en cours…' : 'Envoyer par e-mail';
+      if (submitText) submitText.textContent = enCours ? 'Envoi en cours…' : 'Envoyer ma demande';
       submitBtn.setAttribute('aria-busy', enCours ? 'true' : 'false');
     }
 
@@ -329,6 +335,7 @@
         if (confirmation) confirmation.hidden = true;
         if (status) status.hidden = true;
         effacerErreur(champs.email);
+        effacerErreur(champs.telephone);
         if (!validerTout(['nom', 'service', 'message'])) return;
         window.open(lienWhatsApp(messageWhatsApp()), '_blank', 'noopener');
       });
@@ -353,26 +360,35 @@
       var minuterie = controleur ? setTimeout(function () { controleur.abort(); }, 20000) : null;
 
       try {
-        var donnees = new FormData(form);
-        donnees.set('_subject', 'Nouvelle demande — ' + (donnees.get('service') || 'Service'));
-        donnees.set('_replyto', (donnees.get('email') || '').trim());
-        donnees.delete('_honey');
+        var d = new FormData(form);
+        var envoi = {
+          nom: (d.get('nom') || '').trim(),
+          email: (d.get('email') || '').trim(),
+          telephone: (d.get('telephone') || '').trim(),
+          service: d.get('service') || '',
+          message: (d.get('message') || '').trim(),
+          page: location.href,
+          _honey: d.get('_honey') || ''
+        };
 
         var reponse = await fetch(endpoint, {
           method: 'POST',
-          body: donnees,
-          headers: { 'Accept': 'application/json' },
+          body: JSON.stringify(envoi),
+          headers: { 'Content-Type': 'application/json' },
           signal: controleur ? controleur.signal : undefined
         });
 
         var resultat = {};
         try { resultat = await reponse.json(); } catch (ignore) {}
 
-        /* FormSubmit renvoie success en texte ("true"/"false"), pas en booléen. */
-        var reussi = reponse.ok && String(resultat.success) === 'true';
-        if (!reussi) {
+        if (reponse.status === 429) {
+          var tropVite = new Error('rate');
+          tropVite.detail = 'trop_de_demandes';
+          throw tropVite;
+        }
+        if (!reponse.ok || resultat.ok !== true) {
           var err = new Error('send_failed');
-          err.detail = resultat.message || ('HTTP ' + reponse.status);
+          err.detail = resultat.erreur || ('HTTP ' + reponse.status);
           throw err;
         }
 
@@ -390,7 +406,9 @@
         afficherErreurAvecWhatsApp(
           erreur.name === 'AbortError'
             ? 'La connexion est trop lente, l’envoi n’a pas abouti. Vos informations ont été conservées.'
-            : 'L’envoi par e-mail n’a pas fonctionné. Vos informations ont été conservées.'
+            : erreur.detail === 'trop_de_demandes'
+              ? 'Vous avez envoyé plusieurs demandes en peu de temps. Réessayez dans 10 minutes.'
+              : 'L’envoi n’a pas fonctionné. Vos informations ont été conservées.'
         );
       } finally {
         if (minuterie) clearTimeout(minuterie);

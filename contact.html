@@ -64,16 +64,10 @@
       </div>
 
       <!-- Formulaire de contact -->
-      <form class="formulaire reveal" id="form-contact"
-            action="https://formsubmit.co/ajax/grstechsupport15@gmail.com"
-            method="POST" novalidate data-form-endpoint="https://formsubmit.co/ajax/grstechsupport15@gmail.com">
+      <form class="formulaire reveal" id="form-contact" method="POST" novalidate
+            data-form-endpoint="https://pidejckrzdrpoolkofsk.supabase.co/functions/v1/contact">
         <h2>Envoyez-nous votre demande</h2>
-
-        <!-- Paramètres d'envoi -->
-        <input type="hidden" name="_subject" value="Nouvelle demande — GRS Tech-SUPPORT">
-        <input type="hidden" name="_captcha" value="false">
-        <input type="hidden" name="_template" value="table">
-        <input type="hidden" name="_url" id="form-url" value="">
+        <!-- Piège anti-robot (invisible pour les humains) -->
         <input type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true"
                class="champ-cache" value="">
 
@@ -87,8 +81,8 @@
           </div>
 
           <div class="champ">
-            <label for="email">E-mail <span aria-hidden="true">*</span></label>
-            <input type="email" id="email" name="email" required autocomplete="email"
+            <label for="email">E-mail</label>
+            <input type="email" id="email" name="email" autocomplete="email"
                    placeholder="vous@exemple.com" maxlength="160"
                    aria-describedby="erreur-email">
             <small class="erreur-champ" id="erreur-email"></small>
@@ -99,7 +93,7 @@
           <div class="champ">
             <label for="telephone">Téléphone</label>
             <input type="tel" id="telephone" name="telephone" autocomplete="tel"
-                   placeholder="41 00 0000" maxlength="30" aria-describedby="erreur-telephone">
+                   placeholder="Ex. 41 72 0748" maxlength="30" aria-describedby="erreur-telephone">
             <small class="erreur-champ" id="erreur-telephone"></small>
           </div>
 
@@ -132,7 +126,7 @@
 
         <div class="form-boutons">
           <button type="submit" class="btn btn-orange btn-envoi" id="form-submit">
-            <span class="texte-bouton">Envoyer par e-mail</span>
+            <span class="texte-bouton">Envoyer ma demande</span>
             <span class="spinner" aria-hidden="true"></span>
           </button>
           <button type="button" class="btn btn-whatsapp" id="form-whatsapp">
@@ -142,7 +136,7 @@
         </div>
 
         <p class="note-form">
-          Les champs marqués d'un <strong>*</strong> sont obligatoires. Pour WhatsApp, l'e-mail est facultatif.
+          Les champs marqués d'un <strong>*</strong> sont obligatoires. Indiquez au moins un e-mail ou un téléphone pour qu'on puisse vous répondre.
           Vos informations sont utilisées uniquement pour traiter votre demande.
         </p>
 
