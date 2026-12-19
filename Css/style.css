@@ -421,7 +421,7 @@ section{padding:110px 0}
 }
 .eq-cadre-bord::after{content:"";position:absolute;inset:0;border-radius:inherit;background:inherit;filter:blur(22px);opacity:.6;z-index:-1}
 .eq-cadre-photo{position:relative;border-radius:26px;overflow:hidden;background:var(--carte)}
-.eq-cadre-photo img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;object-position:center top}
+.eq-cadre-photo img{display:block;width:100%;height:auto;aspect-ratio:11/14;object-fit:cover;object-position:center top}
 .eq-cadre-photo::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 52%,rgba(6,9,20,.92) 100%)}
 .eq-scan{position:absolute;left:0;right:0;height:90px;top:-90px;z-index:2;background:linear-gradient(180deg,transparent,rgba(34,211,238,.22),transparent);border-bottom:1px solid rgba(34,211,238,.55);animation:eqScan 4.5s cubic-bezier(.6,0,.4,1) infinite;mix-blend-mode:screen}
 @keyframes eqScan{0%{top:-90px}60%,100%{top:100%}}
@@ -520,7 +520,7 @@ section{padding:110px 0}
 .eq-dg:nth-child(2) .eq-dg-bord{animation-delay:-3s}
 .eq-dg-bord::after{content:"";position:absolute;inset:0;border-radius:inherit;background:inherit;filter:blur(20px);opacity:.55;z-index:-1}
 .eq-dg-photo{position:relative;border-radius:25px;overflow:hidden;background:var(--carte)}
-.eq-dg-photo img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;object-position:center top}
+.eq-dg-photo img{display:block;width:100%;height:auto;aspect-ratio:11/14;object-fit:cover;object-position:center top}
 .eq-dg-photo::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 52%,rgba(6,9,20,.92) 100%)}
 .eq-dg .eq-coin{border-color:var(--cyan-clair)}
 .eq-dg .eq-scan{animation-duration:5.5s}
@@ -625,6 +625,7 @@ section{padding:110px 0}
   .eq-piliers li{padding:12px 8px}
   .eq-piliers span{font-size:.85rem}
   .eq-terminal{font-size:.72rem}
+  .eq-puce{display:none}
   .eq-ligne{white-space:normal;padding-left:1.6em;text-indent:-1.6em}
   .eq-terminal-corps{min-height:0}
   .eq-cadre{width:min(100%,290px)}
