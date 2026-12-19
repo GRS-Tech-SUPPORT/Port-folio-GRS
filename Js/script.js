@@ -439,8 +439,7 @@
   }
 
   /* ---------- Nom du PDG : lettres qui apparaissent une à une ---------- */
-  var nom = section.querySelector('[data-split]');
-  if (nom && !calme) {
+  if (!calme) section.querySelectorAll('[data-split]').forEach(function (nom) {
     var texte = nom.textContent;
     nom.setAttribute('aria-label', texte);
     nom.textContent = '';
@@ -460,7 +459,7 @@
       if (m === 0) nom.appendChild(document.createTextNode(' '));
     });
     quandVisible(nom, function () { nom.classList.add('on'); }, 0.5);
-  }
+  });
 
   /* ---------- Terminal : les lignes se tapent une à une ---------- */
   var terminal = section.querySelector('.eq-terminal');
