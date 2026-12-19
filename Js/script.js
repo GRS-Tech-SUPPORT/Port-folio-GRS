@@ -417,3 +417,163 @@
     });
   }
 })();
+
+/* ============================================================
+   Section « À propos » : terminal, nom animé, inclinaison 3D, particules
+   ============================================================ */
+(function () {
+  'use strict';
+  var section = document.querySelector('.eq');
+  if (!section) return;
+
+  var calme = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var pointeurFin = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+  function quandVisible(el, fn, seuil) {
+    if (!el) return;
+    if (!('IntersectionObserver' in window)) { fn(); return; }
+    var o = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting) { o.disconnect(); fn(); } });
+    }, { threshold: seuil || 0.3 });
+    o.observe(el);
+  }
+
+  /* ---------- Nom du PDG : lettres qui apparaissent une à une ---------- */
+  var nom = section.querySelector('[data-split]');
+  if (nom && !calme) {
+    var texte = nom.textContent;
+    nom.setAttribute('aria-label', texte);
+    nom.textContent = '';
+    var i = 0;
+    texte.split(' ').forEach(function (mot, m) {
+      var bloc = document.createElement('span');
+      bloc.style.whiteSpace = 'nowrap';
+      bloc.setAttribute('aria-hidden', 'true');
+      mot.split('').forEach(function (c) {
+        var s = document.createElement('span');
+        s.className = 'l' + (m > 0 ? ' a' : '');
+        s.textContent = c;
+        s.style.transitionDelay = (i++ * 45) + 'ms';
+        bloc.appendChild(s);
+      });
+      nom.appendChild(bloc);
+      if (m === 0) nom.appendChild(document.createTextNode(' '));
+    });
+    quandVisible(nom, function () { nom.classList.add('on'); }, 0.5);
+  }
+
+  /* ---------- Terminal : les lignes se tapent une à une ---------- */
+  var terminal = section.querySelector('.eq-terminal');
+  if (terminal && !calme) {
+    section.classList.add('eq-js');
+    var lignes = terminal.querySelectorAll('.eq-ligne');
+    lignes.forEach(function (l) {
+      var t = l.querySelector('.eq-tape');
+      if (t) t.textContent = '';
+    });
+    quandVisible(terminal, function () {
+      var n = 0;
+      (function suivante() {
+        if (n >= lignes.length) return;
+        var l = lignes[n++];
+        l.classList.add('on');
+        var cible = l.querySelector('.eq-tape');
+        var txt = l.getAttribute('data-txt');
+        if (!cible || !txt) { setTimeout(suivante, 250); return; }
+        var k = 0;
+        (function taper() {
+          cible.textContent = txt.slice(0, ++k);
+          if (k < txt.length) setTimeout(taper, 16 + Math.random() * 22);
+          else setTimeout(suivante, 220);
+        })();
+      })();
+    }, 0.4);
+  }
+
+  /* ---------- Inclinaison 3D + reflet qui suit la souris ---------- */
+  if (pointeurFin && !calme) {
+    section.querySelectorAll('.eq-tilt').forEach(function (carte) {
+      var max = parseFloat(carte.getAttribute('data-tilt')) || 10;
+      var raf = null;
+      carte.addEventListener('pointermove', function (e) {
+        var r = carte.getBoundingClientRect();
+        var x = (e.clientX - r.left) / r.width;
+        var y = (e.clientY - r.top) / r.height;
+        if (raf) cancelAnimationFrame(raf);
+        raf = requestAnimationFrame(function () {
+          carte.style.transform = 'rotateY(' + ((x - 0.5) * max * 2).toFixed(2) + 'deg) rotateX(' + ((0.5 - y) * max * 2).toFixed(2) + 'deg)';
+          carte.style.setProperty('--mx', (x * 100).toFixed(1) + '%');
+          carte.style.setProperty('--my', (y * 100).toFixed(1) + '%');
+          carte.style.setProperty('--hx', (x * 100).toFixed(1) + '%');
+          carte.style.setProperty('--hy', (y * 100).toFixed(1) + '%');
+        });
+      });
+      carte.addEventListener('pointerleave', function () {
+        if (raf) cancelAnimationFrame(raf);
+        carte.style.transform = '';
+      });
+    });
+  }
+
+  /* ---------- Particules reliées en constellation ---------- */
+  var canvas = section.querySelector('.eq-particules');
+  if (canvas && canvas.getContext && !calme) {
+    var ctx = canvas.getContext('2d');
+    var pts = [], L = 0, H = 0, actif = false, dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var couleurs = ['34,211,238', '37,99,255', '255,122,26', '255,181,71'];
+
+    function dimensionner() {
+      L = section.clientWidth; H = section.clientHeight;
+      canvas.width = L * dpr; canvas.height = H * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      var nb = Math.round(Math.min(90, (L * H) / 26000));
+      pts = [];
+      for (var i = 0; i < nb; i++) {
+        pts.push({
+          x: Math.random() * L, y: Math.random() * H,
+          vx: (Math.random() - 0.5) * 0.28, vy: (Math.random() - 0.5) * 0.28,
+          r: Math.random() * 1.6 + 0.6, c: couleurs[i % couleurs.length]
+        });
+      }
+    }
+
+    function dessiner() {
+      if (!actif) return;
+      ctx.clearRect(0, 0, L, H);
+      for (var i = 0; i < pts.length; i++) {
+        var p = pts[i];
+        p.x += p.vx; p.y += p.vy;
+        if (p.x < 0 || p.x > L) p.vx *= -1;
+        if (p.y < 0 || p.y > H) p.vy *= -1;
+        for (var j = i + 1; j < pts.length; j++) {
+          var q = pts[j], dx = p.x - q.x, dy = p.y - q.y, d = dx * dx + dy * dy;
+          if (d < 16000) {
+            ctx.strokeStyle = 'rgba(' + p.c + ',' + (0.16 * (1 - d / 16000)).toFixed(3) + ')';
+            ctx.lineWidth = 1;
+            ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(q.x, q.y); ctx.stroke();
+          }
+        }
+        ctx.fillStyle = 'rgba(' + p.c + ',.8)';
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.2832); ctx.fill();
+      }
+      requestAnimationFrame(dessiner);
+    }
+
+    dimensionner();
+    var delai;
+    window.addEventListener('resize', function () {
+      clearTimeout(delai);
+      delai = setTimeout(function () { if (section.clientWidth !== L) dimensionner(); }, 200);
+    }, { passive: true });
+
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (es) {
+        es.forEach(function (e) {
+          var avant = actif;
+          actif = e.isIntersecting;
+          if (actif && !avant) requestAnimationFrame(dessiner);
+        });
+      }).observe(section);
+    } else { actif = true; requestAnimationFrame(dessiner); }
+  }
+})();

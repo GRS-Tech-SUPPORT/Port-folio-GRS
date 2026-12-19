@@ -276,30 +276,149 @@
 </section>
 
 <!-- ============ ÉQUIPE / À PROPOS ============ -->
-<section class="equipe" id="equipe">
-  <div class="container">
-    <span class="section-tag">// 06 — À propos de nous</span>
-    <h2 class="section-titre">La technologie, <span class="gras-bleu">simplement.</span></h2>
-    <div class="equipe-texte">
-      <p>GRS TECH-SUPPORT est né de la passion de trois techniciens en informatique : <b>Joseph Acheley-Bill</b>, <b>Pierre Clington</b> et <b>Pierre Henderson</b>.</p>
-      <p>Nous accompagnons les particuliers et les entreprises dans tous leurs besoins informatiques : maintenance, réparation, installation de logiciels et de réseaux, et assistance au quotidien. Chaque problème est différent, alors nous prenons le temps de comprendre le vôtre pour vous proposer la solution la plus adaptée.</p>
-      <p>Notre engagement est simple : un travail soigné, des explications claires et des prix honnêtes. Nous voulons que chaque client reparte avec un appareil qui fonctionne et l'envie de nous faire confiance à nouveau.</p>
+<section class="eq" id="equipe" aria-labelledby="eq-titre">
+  <div class="eq-fond" aria-hidden="true">
+    <div class="eq-grille"></div>
+    <div class="eq-aurore eq-aurore-1"></div>
+    <div class="eq-aurore eq-aurore-2"></div>
+    <div class="eq-aurore eq-aurore-3"></div>
+    <canvas class="eq-particules"></canvas>
+  </div>
+
+  <div class="container eq-inner">
+    <!-- En-tête -->
+    <header class="eq-tete reveal">
+      <span class="section-tag">// 06 — À propos de nous</span>
+      <h2 id="eq-titre" class="eq-titre">Les visages derrière<br><span class="eq-brillant">GRS TECH-SUPPORT</span></h2>
+      <p class="eq-slogan"><span class="eq-trait"></span>La technologie, simplement.<span class="eq-trait"></span></p>
+    </header>
+
+    <!-- Présentation + terminal -->
+    <div class="eq-intro">
+      <div class="eq-texte reveal">
+        <p class="eq-lettrine">GRS TECH-SUPPORT est né de la passion de trois techniciens en informatique : <b>Joseph Acheley-Bill</b>, <b>Pierre Clington</b> et <b>Pierre Henderson</b>.</p>
+        <p>Nous accompagnons les particuliers et les entreprises dans tous leurs besoins informatiques : maintenance, réparation, installation de logiciels et de réseaux, et assistance au quotidien. Chaque problème est différent, alors nous prenons le temps de comprendre le vôtre pour vous proposer la solution la plus adaptée.</p>
+        <p>Notre engagement est simple : un travail soigné, des explications claires et des prix honnêtes. Nous voulons que chaque client reparte avec un appareil qui fonctionne et l'envie de nous faire confiance à nouveau.</p>
+      </div>
+
+      <div class="eq-terminal reveal" aria-label="Fiche de l'entreprise">
+        <div class="eq-terminal-barre"><i></i><i></i><i></i><span>grs-tech-support — profil</span></div>
+        <div class="eq-terminal-corps">
+          <p class="eq-ligne" data-txt="fondation ......... 2025 · Hinche, Haïti"><span class="eq-invite">~$</span> <span class="eq-tape">fondation ......... 2025 · Hinche, Haïti</span></p>
+          <p class="eq-ligne" data-txt="direction ......... Joseph Acheley-Bill, PDG"><span class="eq-invite">~$</span> <span class="eq-tape">direction ......... Joseph Acheley-Bill, PDG</span></p>
+          <p class="eq-ligne" data-txt="associés .......... P. Clington · P. Henderson"><span class="eq-invite">~$</span> <span class="eq-tape">associés .......... P. Clington · P. Henderson</span></p>
+          <p class="eq-ligne" data-txt="expertises ........ 7 domaines"><span class="eq-invite">~$</span> <span class="eq-tape">expertises ........ 7 domaines</span></p>
+          <p class="eq-ligne" data-txt="priorité .......... la satisfaction du client"><span class="eq-invite">~$</span> <span class="eq-tape">priorité .......... la satisfaction du client</span></p>
+          <p class="eq-ligne eq-ok"><span class="eq-invite">✓</span> <span>statut : <b>opérationnel</b></span><span class="eq-curseur"></span></p>
+        </div>
+      </div>
     </div>
-    <div class="equipe-grille">
-      <figure class="membre reveal">
-        <img src="Image/equipe-joseph.jpg" alt="Joseph Acheley-Bill, cofondateur de GRS Tech-SUPPORT" width="640" height="800" loading="lazy">
-        <figcaption><b>Joseph Acheley-Bill</b><span>Cofondateur</span></figcaption>
-      </figure>
-      <figure class="membre reveal">
-        <img src="Image/equipe-clington.jpg" alt="Pierre Clington, cofondateur de GRS Tech-SUPPORT" width="640" height="800" loading="lazy">
-        <figcaption><b>Pierre Clington</b><span>Cofondateur</span></figcaption>
-      </figure>
-      <figure class="membre reveal">
-        <img src="Image/equipe-henderson.jpg" alt="Pierre Henderson, cofondateur de GRS Tech-SUPPORT" width="640" height="800" loading="lazy">
-        <figcaption><b>Pierre Henderson</b><span>Cofondateur</span></figcaption>
-      </figure>
+
+    <!-- PDG -->
+    <article class="eq-pdg reveal" aria-label="Joseph Acheley-Bill, PDG de GRS Tech-SUPPORT">
+      <div class="eq-pdg-visuel">
+        <div class="eq-orbite eq-orbite-1" aria-hidden="true"><i></i><i></i><i></i></div>
+        <div class="eq-orbite eq-orbite-2" aria-hidden="true"><i></i><i></i></div>
+        <div class="eq-halo" aria-hidden="true"></div>
+
+        <figure class="eq-cadre eq-tilt" data-tilt="8">
+          <div class="eq-cadre-bord" aria-hidden="true"></div>
+          <div class="eq-cadre-photo">
+            <img src="Image/equipe-joseph.jpg" alt="Portrait de Joseph Acheley-Bill, PDG et fondateur de GRS Tech-SUPPORT" width="640" height="800" loading="lazy">
+            <span class="eq-scan" aria-hidden="true"></span>
+            <span class="eq-reflet" aria-hidden="true"></span>
+          </div>
+          <span class="eq-coin eq-coin-hg" aria-hidden="true"></span><span class="eq-coin eq-coin-hd" aria-hidden="true"></span>
+          <span class="eq-coin eq-coin-bg" aria-hidden="true"></span><span class="eq-coin eq-coin-bd" aria-hidden="true"></span>
+          <span class="eq-badge-pdg">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18h18l-1.5-10-5 4L12 5l-2.5 7-5-4L3 18z"/></svg>
+            PDG
+          </span>
+          <figcaption class="eq-legende-photo"><b>Joseph Acheley-Bill</b><span>PDG &amp; Fondateur</span></figcaption>
+        </figure>
+
+        <span class="eq-puce eq-puce-1" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/></svg>Vision</span>
+        <span class="eq-puce eq-puce-2" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.4 7L12 17.6 5.8 21.1l1.4-7L2 9.3l7-.8L12 2z"/></svg>Excellence</span>
+        <span class="eq-puce eq-puce-3" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg>Croissance</span>
+      </div>
+
+      <div class="eq-pdg-infos">
+        <span class="eq-poste"><i class="blink"></i>Président-Directeur Général</span>
+        <h3 class="eq-nom" data-split>Joseph Acheley-Bill</h3>
+        <p class="eq-role">Fondateur, propriétaire et responsable de <b>GRS TECH-SUPPORT</b></p>
+        <p class="eq-bio">À la tête de l'entreprise, Joseph définit la vision de GRS TECH-SUPPORT et pilote chaque projet avec une exigence : que chaque client reçoive un service à la hauteur de nos engagements.</p>
+
+        <blockquote class="eq-citation">
+          <svg viewBox="0 0 48 36" aria-hidden="true"><path d="M0 36V20C0 8 7 1.5 18 0l2 5c-6 2-9 6-9.5 11H18v20H0zm28 0V20c0-12 7-18.5 18-20l2 5c-6 2-9 6-9.5 11H46v20H28z"/></svg>
+          <p>La satisfaction du client, c'est notre priorité.</p>
+          <cite>— Joseph Acheley-Bill, PDG</cite>
+        </blockquote>
+
+        <ul class="eq-piliers">
+          <li><b>01</b><span>Direction</span></li>
+          <li><b>02</b><span>Stratégie</span></li>
+          <li><b>03</b><span>Qualité</span></li>
+        </ul>
+      </div>
+    </article>
+
+    <!-- Liaison organigramme -->
+    <div class="eq-liaison reveal" aria-hidden="true">
+      <svg viewBox="0 0 1000 120" preserveAspectRatio="none">
+        <defs>
+          <linearGradient id="eqGrad" x1="0" x2="1"><stop offset="0" stop-color="#22D3EE"/><stop offset=".5" stop-color="#FF7A1A"/><stop offset="1" stop-color="#2563FF"/></linearGradient>
+        </defs>
+        <path class="eq-ligne-base" d="M500 0 V50 M250 120 V80 Q250 50 280 50 H720 Q750 50 750 80 V120"/>
+        <path class="eq-ligne-flux" d="M500 0 V50 H280 Q250 50 250 80 V120"/>
+        <path class="eq-ligne-flux" d="M500 0 V50 H720 Q750 50 750 80 V120"/>
+        <circle cx="500" cy="50" r="7" class="eq-noeud"/>
+      </svg>
+      <span class="eq-liaison-label">Associés fondateurs</span>
     </div>
-    <p class="equipe-signature">GRS TECH-SUPPORT — Votre partenaire informatique de confiance.</p>
+
+    <!-- Associés -->
+    <div class="eq-associes">
+      <article class="eq-associe reveal">
+        <figure class="eq-holo eq-tilt" data-tilt="12">
+          <div class="eq-holo-bord" aria-hidden="true"></div>
+          <div class="eq-holo-photo">
+            <img src="Image/equipe-clington.jpg" alt="Portrait de Pierre Clington, associé fondateur de GRS Tech-SUPPORT" width="640" height="800" loading="lazy">
+            <span class="eq-holo-eclat" aria-hidden="true"></span>
+            <span class="eq-num" aria-hidden="true">02</span>
+          </div>
+          <figcaption class="eq-holo-legende">
+            <b>Pierre Clington</b>
+            <span>Associé fondateur</span>
+          </figcaption>
+        </figure>
+      </article>
+
+      <article class="eq-associe reveal">
+        <figure class="eq-holo eq-tilt" data-tilt="12">
+          <div class="eq-holo-bord" aria-hidden="true"></div>
+          <div class="eq-holo-photo">
+            <img src="Image/equipe-henderson.jpg" alt="Portrait de Pierre Henderson, associé fondateur de GRS Tech-SUPPORT" width="640" height="800" loading="lazy">
+            <span class="eq-holo-eclat" aria-hidden="true"></span>
+            <span class="eq-num" aria-hidden="true">03</span>
+          </div>
+          <figcaption class="eq-holo-legende">
+            <b>Pierre Henderson</b>
+            <span>Associé fondateur</span>
+          </figcaption>
+        </figure>
+      </article>
+    </div>
+
+    <!-- Signature -->
+    <div class="eq-signature reveal">
+      <div class="eq-defile" aria-hidden="true">
+        <div class="eq-defile-piste">
+          <span>Confiance</span><span>Professionnalisme</span><span>Qualité</span><span>Proximité</span><span>Innovation</span>
+          <span>Confiance</span><span>Professionnalisme</span><span>Qualité</span><span>Proximité</span><span>Innovation</span>
+        </div>
+      </div>
+      <p><b>GRS TECH-SUPPORT</b> — Votre partenaire informatique de confiance.</p>
+    </div>
   </div>
 </section>
 
