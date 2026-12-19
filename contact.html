@@ -71,7 +71,7 @@
 
         <!-- Paramètres d'envoi -->
         <input type="hidden" name="_subject" value="Nouvelle demande — GRS Tech-SUPPORT">
-        <input type="hidden" name="_captcha" value="true">
+        <input type="hidden" name="_captcha" value="false">
         <input type="hidden" name="_template" value="table">
         <input type="hidden" name="_url" id="form-url" value="">
         <input type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true"
@@ -87,7 +87,7 @@
           </div>
 
           <div class="champ">
-            <label for="email">Email <span aria-hidden="true">*</span></label>
+            <label for="email">E-mail <span aria-hidden="true">*</span></label>
             <input type="email" id="email" name="email" required autocomplete="email"
                    placeholder="vous@exemple.com" maxlength="160"
                    aria-describedby="erreur-email">
@@ -130,13 +130,19 @@
           <div class="compteur-message"><span id="message-count">0</span>/3000 caractères</div>
         </div>
 
-        <button type="submit" class="btn btn-orange btn-envoi" id="form-submit">
-          <span class="texte-bouton">Envoyer ma demande</span>
-          <span class="spinner" aria-hidden="true"></span>
-        </button>
+        <div class="form-boutons">
+          <button type="submit" class="btn btn-orange btn-envoi" id="form-submit">
+            <span class="texte-bouton">Envoyer par e-mail</span>
+            <span class="spinner" aria-hidden="true"></span>
+          </button>
+          <button type="button" class="btn btn-whatsapp" id="form-whatsapp">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l2.1-5.5A8.4 8.4 0 1 1 21 11.5z"/></svg>
+            Envoyer par WhatsApp
+          </button>
+        </div>
 
         <p class="note-form">
-          Les champs marqués d'un <strong>*</strong> sont obligatoires.
+          Les champs marqués d'un <strong>*</strong> sont obligatoires. Pour WhatsApp, l'e-mail est facultatif.
           Vos informations sont utilisées uniquement pour traiter votre demande.
         </p>
 

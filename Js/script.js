@@ -272,62 +272,113 @@
       if (!submitBtn) return;
       submitBtn.disabled = enCours;
       submitBtn.classList.toggle('envoi-en-cours', enCours);
-      if (submitText) submitText.textContent = enCours ? 'Envoi en cours…' : 'Envoyer ma demande';
+      if (submitText) submitText.textContent = enCours ? 'Envoi en cours…' : 'Envoyer par e-mail';
       submitBtn.setAttribute('aria-busy', enCours ? 'true' : 'false');
     }
 
+    var NUMERO_WHATSAPP = '50941720748';
+
+    function lienWhatsApp(texte) {
+      return 'https://wa.me/' + NUMERO_WHATSAPP + '?text=' + encodeURIComponent(texte);
+    }
+
+    function messageWhatsApp() {
+      var d = new FormData(form);
+      var lignes = [
+        'Bonjour GRS Tech-SUPPORT,',
+        '',
+        'Nom : ' + (d.get('nom') || '').trim(),
+        'Service : ' + (d.get('service') || '')
+      ];
+      var tel = (d.get('telephone') || '').trim();
+      var mail = (d.get('email') || '').trim();
+      if (tel) lignes.push('Téléphone : ' + tel);
+      if (mail) lignes.push('E-mail : ' + mail);
+      lignes.push('', (d.get('message') || '').trim());
+      return lignes.join('\n');
+    }
+
+    function afficherErreurAvecWhatsApp(texte) {
+      if (!status) return;
+      status.hidden = false;
+      status.className = 'form-status erreur';
+      status.textContent = texte + ' ';
+      var lien = document.createElement('a');
+      lien.href = lienWhatsApp(messageWhatsApp());
+      lien.target = '_blank';
+      lien.rel = 'noopener';
+      lien.textContent = 'Envoyer plutôt par WhatsApp →';
+      status.appendChild(lien);
+    }
+
+    function validerTout(liste) {
+      var ok = true;
+      liste.forEach(function (nom) { if (!validerChamp(nom)) ok = false; });
+      if (!ok) {
+        afficherStatut('Veuillez corriger les champs indiqués avant de continuer.', 'erreur');
+        var premierInvalide = form.querySelector('.invalide');
+        if (premierInvalide) premierInvalide.focus();
+      }
+      return ok;
+    }
+
+    /* Envoi par WhatsApp : fonctionne toujours, même si l'e-mail échoue. */
+    var boutonWhatsApp = form.querySelector('#form-whatsapp');
+    if (boutonWhatsApp) {
+      boutonWhatsApp.addEventListener('click', function () {
+        if (confirmation) confirmation.hidden = true;
+        if (status) status.hidden = true;
+        effacerErreur(champs.email);
+        if (!validerTout(['nom', 'service', 'message'])) return;
+        window.open(lienWhatsApp(messageWhatsApp()), '_blank', 'noopener');
+      });
+    }
+
+    /* Envoi par e-mail (FormSubmit). */
     form.addEventListener('submit', async function (e) {
       e.preventDefault();
 
       if (confirmation) confirmation.hidden = true;
       if (status) status.hidden = true;
 
-      var valide = Object.keys(champs).every(validerChamp);
-      if (!valide) {
-        afficherStatut('Veuillez corriger les champs indiqués avant de continuer.', 'erreur');
-        var premierInvalide = form.querySelector('.invalide');
-        if (premierInvalide) premierInvalide.focus();
-        return;
-      }
+      if (!validerTout(Object.keys(champs))) return;
 
       /* Piège anti-spam : un humain ne voit jamais ce champ caché. */
       var honey = form.querySelector('input[name="_honey"]');
-      if (honey && honey.value.trim() !== '') {
-        afficherStatut('Votre demande n’a pas pu être traitée.', 'erreur');
-        return;
-      }
+      if (honey && honey.value.trim() !== '') return;
 
       setEnvoi(true);
 
+      var controleur = ('AbortController' in window) ? new AbortController() : null;
+      var minuterie = controleur ? setTimeout(function () { controleur.abort(); }, 20000) : null;
+
       try {
         var donnees = new FormData(form);
-        donnees.set(
-          '_subject',
-          'Nouvelle demande — ' + (donnees.get('service') || 'Service')
-        );
+        donnees.set('_subject', 'Nouvelle demande — ' + (donnees.get('service') || 'Service'));
+        donnees.set('_replyto', (donnees.get('email') || '').trim());
+        donnees.delete('_honey');
 
         var reponse = await fetch(endpoint, {
           method: 'POST',
           body: donnees,
-          headers: {
-            'Accept': 'application/json'
-          }
+          headers: { 'Accept': 'application/json' },
+          signal: controleur ? controleur.signal : undefined
         });
 
         var resultat = {};
-        try {
-          resultat = await reponse.json();
-        } catch (ignore) {}
+        try { resultat = await reponse.json(); } catch (ignore) {}
 
-        if (!reponse.ok || resultat.success === false) {
-          throw new Error('send_failed');
+        /* FormSubmit renvoie success en texte ("true"/"false"), pas en booléen. */
+        var reussi = reponse.ok && String(resultat.success) === 'true';
+        if (!reussi) {
+          var err = new Error('send_failed');
+          err.detail = resultat.message || ('HTTP ' + reponse.status);
+          throw err;
         }
 
         form.reset();
         if (messageCount) messageCount.textContent = '0';
-        Object.keys(champs).forEach(function (nom) {
-          effacerErreur(champs[nom]);
-        });
+        Object.keys(champs).forEach(function (nom) { effacerErreur(champs[nom]); });
 
         if (status) status.hidden = true;
         if (confirmation) {
@@ -335,11 +386,14 @@
           confirmation.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         }
       } catch (erreur) {
-        afficherStatut(
-          'Impossible d’envoyer votre demande pour le moment. Vérifiez votre connexion puis réessayez. Vos informations saisies ont été conservées.',
-          'erreur'
+        if (window.console) console.warn('Formulaire GRS :', erreur.detail || erreur.message);
+        afficherErreurAvecWhatsApp(
+          erreur.name === 'AbortError'
+            ? 'La connexion est trop lente, l’envoi n’a pas abouti. Vos informations ont été conservées.'
+            : 'L’envoi par e-mail n’a pas fonctionné. Vos informations ont été conservées.'
         );
       } finally {
+        if (minuterie) clearTimeout(minuterie);
         setEnvoi(false);
       }
     });

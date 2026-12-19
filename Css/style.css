@@ -472,6 +472,12 @@ section{padding:110px 0}
 .compteur-message{margin-top:6px;text-align:right;color:var(--gris);font-size:.72rem}
 .note-form strong{color:var(--ambre)}
 .btn-envoi{position:relative}
+.form-boutons{display:flex;gap:12px;flex-wrap:wrap}
+.form-boutons .btn{flex:1 1 200px}
+.btn-whatsapp{background:#22C55E;color:#04210F;box-shadow:0 12px 30px rgba(34,197,94,.3)}
+.btn-whatsapp:hover{box-shadow:0 18px 38px rgba(34,197,94,.45)}
+.btn-whatsapp svg{stroke:#04210F}
+.form-status a{color:inherit;font-weight:700;text-decoration:underline}
 .btn-envoi:disabled{opacity:.75;cursor:not-allowed;transform:none!important}
 .spinner{display:none;width:16px;height:16px;border:2px solid rgba(22,10,2,.3);border-top-color:#160A02;border-radius:50%}
 .btn-envoi.envoi-en-cours .spinner{display:inline-block;animation:spin .7s linear infinite}
